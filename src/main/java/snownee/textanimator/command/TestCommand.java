@@ -10,7 +10,7 @@ public class TestCommand {
 	public static void test() {
 		for (String s : EffectFactory.listTypes()) {
 			String text = "<%s>  %s %s  ".formatted(s, s, s.toUpperCase(Locale.ENGLISH));
-			Minecraft.getInstance().gui.getChat().addMessage(Component.literal(text));
+			Minecraft.getInstance().gui.getChat().addClientSystemMessage(Component.literal(text));
 		}
 	}
 }

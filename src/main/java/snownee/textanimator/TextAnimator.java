@@ -2,9 +2,18 @@ package snownee.textanimator;
 
 import org.slf4j.Logger;
 
+import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.logging.LogUtils;
+import com.mojang.serialization.Codec;
 
-import net.minecraft.world.level.GameRules;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.flag.FeatureFlagSet;
+import net.minecraft.world.level.gamerules.GameRule;
+import net.minecraft.world.level.gamerules.GameRuleCategory;
+import net.minecraft.world.level.gamerules.GameRuleType;
+import net.minecraft.world.level.gamerules.GameRuleTypeVisitor;
 import snownee.textanimator.effect.BounceEffect;
 import snownee.textanimator.effect.EffectFactory;
 import snownee.textanimator.effect.FadeEffect;
@@ -25,10 +34,18 @@ import snownee.textanimator.typewriter.TypewriterEffect;
 public class TextAnimator {
 	public static final Logger LOGGER = LogUtils.getLogger();
 
-	public static final GameRules.Key<GameRules.BooleanValue> ANVIL_NAMING = GameRules.register(
-			"textanimator:anvilNaming",
-			GameRules.Category.PLAYER,
-			GameRules.BooleanValue.create(false));
+	public static final GameRule<Boolean> ANVIL_NAMING = Registry.register(
+			BuiltInRegistries.GAME_RULE,
+			Identifier.parse("textanimator:anvil_naming"),
+			new GameRule<>(
+					GameRuleCategory.PLAYER,
+					GameRuleType.BOOL,
+					BoolArgumentType.bool(),
+					GameRuleTypeVisitor::visitBoolean,
+					Codec.BOOL,
+					value -> value ? 1 : 0,
+					false,
+					FeatureFlagSet.of()));
 
 	public static void init() {
 		EffectFactory.register(TypewriterEffect::new);

@@ -31,19 +31,20 @@ import snownee.textanimator.mixin.StringDecomposerAccess;
 public class CommonProxy implements ModInitializer {
 	public static Style clone(Style style) {
 		Style copy = new Style(
-				style.getColor(),
-				style.isBold(),
-				style.isItalic(),
-				style.isUnderlined(),
-				style.isStrikethrough(),
-				style.isObfuscated(),
-				style.getClickEvent(),
-				style.getHoverEvent(),
-				style.getInsertion(),
-				style.getFont());
-		((TAStyle) copy).textanimator$setEffects(((TAStyle) style).textanimator$getEffects());
-		((TAStyle) copy).textanimator$setTypewriterTrack(((TAStyle) style).textanimator$getTypewriterTrack());
-		((TAStyle) copy).textanimator$setTypewriterIndex(((TAStyle) style).textanimator$getTypewriterIndex());
+				style.color,
+				style.shadowColor,
+				style.bold,
+				style.italic,
+				style.underlined,
+				style.strikethrough,
+				style.obfuscated,
+				style.clickEvent,
+				style.hoverEvent,
+				style.insertion,
+				style.font);
+		TAStyle.of(copy).textanimator$setEffects(TAStyle.of(style).textanimator$getEffects());
+		TAStyle.of(copy).textanimator$setTypewriterTrack(TAStyle.of(style).textanimator$getTypewriterTrack());
+		TAStyle.of(copy).textanimator$setTypewriterIndex(TAStyle.of(style).textanimator$getTypewriterIndex());
 		return copy;
 	}
 
@@ -59,7 +60,7 @@ public class CommonProxy implements ModInitializer {
 		int lastBoundary = i;
 		int charsEaten = i;
 		IntList boundaries = IntList.of();
-		TAStyle taStyle = (TAStyle) style;
+		TAStyle taStyle = TAStyle.of(style);
 		boolean byWord = isPhysicalClient() && TextAnimatorClient.getTypewriterMode() == TypewriterMode.BY_WORD;
 		if (taStyle.textanimator$getTypewriterTrack() != null) {
 			typingIndex = taStyle.textanimator$getTypewriterIndex();
@@ -67,8 +68,8 @@ public class CommonProxy implements ModInitializer {
 				Locale locale = CommonProxy.getLocale();
 				BreakIterator breakIterator = byWord ? BreakIterator.getLineInstance(locale) : BreakIterator.getCharacterInstance(locale);
 				StringBuilder sb = new StringBuilder();
-				StringDecomposer.iterateFormatted(
-						string, i, Style.EMPTY, (index, style1, codePoint) -> {
+				StringDecomposer.iterate(
+						i > 0 ? string.substring(i) : string, Style.EMPTY, (index, style1, codePoint) -> {
 							sb.appendCodePoint(codePoint);
 							return true;
 						});
@@ -88,7 +89,7 @@ public class CommonProxy implements ModInitializer {
 				typingIndex += byWord ? Mth.clamp(charsEaten - lastBoundary, 1, 5) : 1;
 				lastBoundary = boundaries.removeInt(0);
 				curStyle = CommonProxy.clone(curStyle);
-				((TAStyle) curStyle).textanimator$setTypewriterIndex(typingIndex);
+				TAStyle.of(curStyle).textanimator$setTypewriterIndex(typingIndex);
 			}
 			if (c == '§') {
 				if (k + 1 >= j) {
@@ -112,7 +113,7 @@ public class CommonProxy implements ModInitializer {
 							break;
 						}
 						ImmutableList<Effect> newEffects = null;
-						ImmutableList<Effect> effects = ((TAStyle) curStyle).textanimator$getEffects();
+						ImmutableList<Effect> effects = TAStyle.of(curStyle).textanimator$getEffects();
 						if (split[0].charAt(0) == '/') {
 							String tagName = split[0].substring(1);
 							if (!effects.isEmpty() && effects.get(effects.size() - 1).getName().equals(tagName)) {
@@ -127,7 +128,7 @@ public class CommonProxy implements ModInitializer {
 						}
 						if (newEffects != null) {
 							curStyle = CommonProxy.clone(curStyle);
-							((TAStyle) curStyle).textanimator$setEffects(newEffects);
+							TAStyle.of(curStyle).textanimator$setEffects(newEffects);
 							k = l;
 							continue main;
 						} else {

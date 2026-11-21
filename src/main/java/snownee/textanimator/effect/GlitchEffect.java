@@ -2,7 +2,7 @@ package snownee.textanimator.effect;
 
 import java.util.Random;
 
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import snownee.textanimator.effect.params.Params;
 
 public class GlitchEffect extends BaseEffect {

@@ -1,6 +1,6 @@
 package snownee.textanimator.effect;
 
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.world.phys.Vec2;
 import snownee.textanimator.TextAnimatorClient;
 import snownee.textanimator.effect.params.Params;

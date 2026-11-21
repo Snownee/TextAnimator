@@ -37,7 +37,7 @@ public abstract class TranslatableContentsMixin {
 		}
 		stringRef.set(string.substring(pair.getSecond()));
 		Style style = CommonProxy.clone(Style.EMPTY);
-		TAStyle taStyle = (TAStyle) style;
+		TAStyle taStyle = TAStyle.of(style);
 		taStyle.textanimator$addEffect(pair.getFirst());
 		taStyle.textanimator$setTypewriterTrack(TypewriterTracks.getInstance().get(new Object()));
 		newStyle.set(style);
@@ -52,7 +52,7 @@ public abstract class TranslatableContentsMixin {
 			original.call(instance, formattedText);
 			return;
 		}
-		TAStyle taStyle = (TAStyle) style;
+		TAStyle taStyle = TAStyle.of(style);
 		boolean hasTypewriter = taStyle.textanimator$getTypewriterTrack() != null;
 		MutableInt charsAccepted = new MutableInt(Math.max(0, taStyle.textanimator$getTypewriterIndex()));
 		final Style[] lastStyle = {style};
@@ -67,7 +67,7 @@ public abstract class TranslatableContentsMixin {
 				});
 		Style continued = CommonProxy.clone(lastStyle[0]);
 		if (hasTypewriter) {
-			((TAStyle) continued).textanimator$setTypewriterIndex(charsAccepted.intValue());
+			TAStyle.of(continued).textanimator$setTypewriterIndex(charsAccepted.intValue());
 		}
 		newStyle.set(continued);
 	}

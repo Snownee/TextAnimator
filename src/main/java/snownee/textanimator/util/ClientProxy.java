@@ -3,8 +3,8 @@ package snownee.textanimator.util;
 import java.util.function.Function;
 
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import snownee.textanimator.TextAnimatorClient;
 import snownee.textanimator.command.TestCommand;
 import snownee.textanimator.effect.Effect;
@@ -18,7 +18,7 @@ public class ClientProxy implements ClientModInitializer {
 	public void onInitializeClient() {
 		TextAnimatorClient.init();
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
-			dispatcher.register(ClientCommandManager.literal("ta_test").executes(ctx -> {
+			dispatcher.register(ClientCommands.literal("ta_test").executes(ctx -> {
 				TestCommand.test();
 				return 0;
 			}));

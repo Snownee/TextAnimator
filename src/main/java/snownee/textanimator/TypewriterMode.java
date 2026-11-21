@@ -2,9 +2,7 @@ package snownee.textanimator;
 
 import org.jetbrains.annotations.NotNull;
 
-import net.minecraft.util.OptionEnum;
-
-public enum TypewriterMode implements OptionEnum {
+public enum TypewriterMode {
 	BY_CHAR("byChar"), BY_WORD("byWord");
 
 	private static final TypewriterMode[] BY_ID = values();
@@ -18,12 +16,10 @@ public enum TypewriterMode implements OptionEnum {
 		return BY_ID[i];
 	}
 
-	@Override
 	public int getId() {
 		return ordinal();
 	}
 
-	@Override
 	public @NotNull String getKey() {
 		return key;
 	}

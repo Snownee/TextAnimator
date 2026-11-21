@@ -34,7 +34,7 @@ public class StringSplitterMixin {
 					if (string.isEmpty()) {
 						return Optional.empty();
 					}
-					TAStyle taStyle = (TAStyle) stylex;
+					TAStyle taStyle = TAStyle.of(stylex);
 					if (taStyle.textanimator$getTypewriterTrack() != null) {
 						StringDecomposer.iterateFormatted(
 								string, stylex, (i, style2, cp) -> {

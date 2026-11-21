@@ -8,5 +8,6 @@
 	"options.textanimator.typewriterMode": "Typewriter Mode",
 	"options.textanimator.typewriterMode.byChar": "By Character",
 	"options.textanimator.typewriterMode.byWord": "By Word",
+	"gamerule.textanimator.anvil_naming": "Allow Text Animator effects in anvil names",
 	"textanimator.test": "<typewriter><wiggle>TextAnimator</wiggle> is a mod by <wave><rainb>Snownee</rainb></wave>."
 }

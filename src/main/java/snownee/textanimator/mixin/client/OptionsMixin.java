@@ -64,7 +64,7 @@ public class OptionsMixin implements TAOptions {
 		textanimator$textAnimation = new OptionInstance<>(
 				"options.textanimator.animation",
 				OptionInstance.noTooltip(),
-				OptionInstance.forOptionEnum(),
+				(caption, value) -> Options.genericValueLabel(caption, Component.translatable(value.getKey())),
 				new OptionInstance.Enum<>(
 						Arrays.asList(TextAnimationMode.values()),
 						Codec.INT.xmap(TextAnimationMode::byId, TextAnimationMode::getId)),
@@ -85,7 +85,7 @@ public class OptionsMixin implements TAOptions {
 		textanimator$typewriterMode = new OptionInstance<>(
 				"options.textanimator.typewriterMode",
 				OptionInstance.noTooltip(),
-				OptionInstance.forOptionEnum(),
+				(caption, value) -> Options.genericValueLabel(caption, Component.translatable(value.getKey())),
 				new OptionInstance.Enum<>(
 						Arrays.asList(TypewriterMode.values()),
 						Codec.INT.xmap(TypewriterMode::byId, TypewriterMode::getId)),

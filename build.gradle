@@ -1,146 +1,101 @@
-buildscript {
-    repositories {
-        maven { url 'https://maven.fabricmc.net/' }
-        gradlePluginPortal()
-    }
-    dependencies {
-        classpath 'net.fabricmc:fabric-loom:1.11-SNAPSHOT'
-    }
-}
-
 plugins {
-    id "me.modmuss50.mod-publish-plugin" version "1.1.0"
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+	id 'maven-publish'
+	id "me.modmuss50.mod-publish-plugin" version "1.1.0"
 }
 
-apply plugin: 'fabric-loom'
-apply plugin: 'maven-publish'
-
-sourceCompatibility = JavaVersion.VERSION_21
-targetCompatibility = JavaVersion.VERSION_21
-
-archivesBaseName = project.archives_base_name
 version = project.minecraft_version + "-Fabric-" + project.mod_version
 group = project.maven_group
 var realVersion = project.mod_version + '+fabric'
 
-repositories {
-    mavenCentral()
-    maven {
-        // Shedaniel's maven (Architectury API)
-        url = "https://maven.architectury.dev"
-        content {
-            includeGroup "dev.architectury"
-        }
-    }
-    maven {
-        // saps.dev Maven (KubeJS and Rhino)
-        url = "https://maven.saps.dev/minecraft"
-        content {
-            includeGroup "dev.latvian.mods"
-        }
-    }
-    maven { url "https://maven.parchmentmc.org" }
-    maven { url "https://maven.shedaniel.me/" }
-    maven { url = "https://maven.blamejared.com/" }
-    maven { url "https://maven.terraformersmc.com/releases/" }
-    maven {
-        url "https://cursemaven.com"
-        content {
-            includeGroup "curse.maven"
-        }
-    }
+base {
+	archivesName = project.archives_base_name
+}
 
+repositories {
+	mavenCentral()
 }
 
 dependencies {
-    // To change the versions see the gradle.properties file
-    minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    mappings loom.officialMojangMappings()
-    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	// To change the versions see the gradle.properties file
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 
-    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 }
 
 loom {
-    accessWidenerPath = file("src/main/resources/${project.mod_id}.accesswidener")
-    mixin {
-        defaultRefmapName = "${project.mod_id}.refmap.json"
-    }
+	accessWidenerPath = file("src/main/resources/${project.mod_id}.accesswidener")
 }
 
 processResources {
-    inputs.property "version", realVersion
+	inputs.property "version", realVersion
 
-    filesMatching("fabric.mod.json") {
-        expand "version": realVersion
-    }
+	filesMatching("fabric.mod.json") {
+		expand "version": realVersion
+	}
 }
 
 tasks.withType(JavaCompile).configureEach {
-    it.options.encoding = "UTF-8"
-
-    it.options.release = 21
+	it.options.encoding = "UTF-8"
+	it.options.release = 25
 }
 
 java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(21)
-    }
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(25)
+	}
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
 }
 
 test {
-    useJUnitPlatform()
+	useJUnitPlatform()
 }
 
 jar {
-    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-    from("LICENSE") {
-        rename { "${it}_${project.archivesBaseName}" }
-    }
+	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+	from("LICENSE") {
+		rename { "${it}_${project.archives_base_name}" }
+	}
 }
 
 // configure the maven publication
 publishing {
-    publications {
-        mavenJava(MavenPublication) {
-            // add all the jars that should be included when publishing to maven
-            artifact(remapJar) {
-                builtBy remapJar
-            }
-            // artifact(sourcesJar) {
-            //     builtBy remapSourcesJar
-            // }
-        }
-    }
+	publications {
+		mavenJava(MavenPublication) {
+			// add all the jars that should be included when publishing to maven
+			artifact(jar) {
+				builtBy jar
+			}
+		}
+	}
 
-    // See https://docs.gradle.org/current/userguide/publishing_maven.html for information on how to set up publishing.
-    repositories {
-        // Add repositories to publish to here.
-        // Notice: This block does NOT have the same function as the block in the top level.
-        // The repositories here will be used for publishing your artifact, not for
-        // retrieving dependencies.
-    }
+	// See https://docs.gradle.org/current/userguide/publishing_maven.html for information on how to set up publishing.
+	repositories {
+		// Add repositories to publish to here.
+	}
 }
 
 tasks {
-    publishMods {
-        file = remapJar.archiveFile
-        changelog = file('CHANGELOG.md').exists() ? file('CHANGELOG.md').text : ''
-        type = STABLE
-        modLoaders.add("fabric")
-        modLoaders.add("quilt")
-        displayName = "[Fabric ${supported_version}] ${mod_version}"
-        version = realVersion
+	publishMods {
+		file = jar.archiveFile
+		changelog = file('CHANGELOG.md').exists() ? file('CHANGELOG.md').text : ''
+		type = STABLE
+		modLoaders.add("fabric")
+		modLoaders.add("quilt")
+		displayName = "[Fabric ${supported_version}] ${mod_version}"
+		version = realVersion
 
-        curseforge {
-            projectId = "881778"
-            accessToken = providers.environmentVariable("CURSE_TOKEN")
-            minecraftVersions.add(minecraft_version)
-        }
-        modrinth {
-            projectId = "HBIG5nRf"
-            accessToken = providers.environmentVariable("MODRINTH_TOKEN")
-            minecraftVersions.add(minecraft_version)
-        }
-    }
+		curseforge {
+			projectId = "881778"
+			accessToken = providers.environmentVariable("CURSE_TOKEN")
+			minecraftVersions.add(minecraft_version)
+		}
+		modrinth {
+			projectId = "HBIG5nRf"
+			accessToken = providers.environmentVariable("MODRINTH_TOKEN")
+			minecraftVersions.add(minecraft_version)
+		}
+	}
 }

@@ -86,6 +86,10 @@ public class StyleMixin implements TAStyle {
 	@ModifyReturnValue(
 			method = {
 					"withColor(Lnet/minecraft/network/chat/TextColor;)Lnet/minecraft/network/chat/Style;",
+					"withColor(Lnet/minecraft/network/chat/ChatFormatting;)Lnet/minecraft/network/chat/Style;",
+					"withColor(I)Lnet/minecraft/network/chat/Style;",
+					"withShadowColor",
+					"withoutShadow",
 					"withBold",
 					"withItalic",
 					"withUnderlined",
@@ -106,10 +110,10 @@ public class StyleMixin implements TAStyle {
 		if (textanimator$getEffects().isEmpty() && textanimator$getTypewriterTrack() == null) {
 			return original;
 		}
-		((TAStyle) original).textanimator$setEffects(textanimator$getEffects());
+		TAStyle.of(original).textanimator$setEffects(textanimator$getEffects());
 		if (textanimator$getTypewriterTrack() != null) {
-			((TAStyle) original).textanimator$setTypewriterTrack(textanimator$getTypewriterTrack());
-			((TAStyle) original).textanimator$setTypewriterIndex(textanimator$getTypewriterIndex());
+			TAStyle.of(original).textanimator$setTypewriterTrack(textanimator$getTypewriterTrack());
+			TAStyle.of(original).textanimator$setTypewriterIndex(textanimator$getTypewriterIndex());
 		}
 		return original;
 	}
@@ -123,11 +127,11 @@ public class StyleMixin implements TAStyle {
 		ImmutableList<Effect> effects = textanimator$getEffects();
 		TypewriterTrack track = textanimator$getTypewriterTrack();
 		int index = textanimator$getTypewriterIndex();
-		TAStyle thatStyle = (TAStyle) that;
+		TAStyle thatStyle = TAStyle.of(that);
 		ImmutableList<Effect> thatEffects = thatStyle.textanimator$getEffects();
 		TypewriterTrack thatTrack = thatStyle.textanimator$getTypewriterTrack();
 		int thatIndex = thatStyle.textanimator$getTypewriterIndex();
-		TAStyle originalStyle = (TAStyle) original;
+		TAStyle originalStyle = TAStyle.of(original);
 		// should we merge effects?
 		originalStyle.textanimator$setEffects(effects.isEmpty() ? thatEffects : effects);
 		originalStyle.textanimator$setTypewriterTrack(track == null ? thatTrack : track);
@@ -185,7 +189,7 @@ public class StyleMixin implements TAStyle {
 						return result;
 					}
 					return result.map(style -> {
-						((TAStyle) style).textanimator$setEffects(ImmutableList.copyOf(effects.getOrThrow()));
+						TAStyle.of(style).textanimator$setEffects(ImmutableList.copyOf(effects.getOrThrow()));
 						return style;
 					});
 				}
@@ -193,7 +197,7 @@ public class StyleMixin implements TAStyle {
 				@Override
 				public <T> RecordBuilder<T> encode(Style style, DynamicOps<T> ops, RecordBuilder<T> builder) {
 					original.encode(style, ops, builder);
-					ImmutableList<Effect> effects = ((TAStyle) style).textanimator$getEffects();
+					ImmutableList<Effect> effects = TAStyle.of(style).textanimator$getEffects();
 					if (effects.isEmpty()) {
 						return builder;
 					}

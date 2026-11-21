@@ -1,6 +1,6 @@
 package snownee.textanimator.typewriter;
 
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import snownee.textanimator.TextAnimatorClient;
 
 public class TypewriterTrack {

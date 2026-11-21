@@ -1,6 +1,6 @@
 package snownee.textanimator.effect;
 
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import snownee.textanimator.effect.params.Params;
 
 public class PendulumEffect extends BaseEffect {

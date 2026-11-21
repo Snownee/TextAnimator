@@ -1,17 +1,22 @@
 package snownee.textanimator.duck;
 
-import org.joml.Matrix4f;
+import org.joml.Matrix4fc;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
-import snownee.textanimator.effect.EffectSettings;
-
+/**
+ * Renders a baked sheet glyph with full control over position, color and vertical masking.
+ */
 public interface TABakedGlyph {
 	void textanimator$render(
-			EffectSettings settings,
+			float x,
+			float y,
+			int color,
+			boolean bold,
 			boolean italic,
-			float xOffset,
-			Matrix4f pose,
-			VertexConsumer vertexConsumer,
+			float maskTop,
+			float maskBottom,
+			Matrix4fc pose,
+			VertexConsumer buffer,
 			int packedLightCoords);
 }
