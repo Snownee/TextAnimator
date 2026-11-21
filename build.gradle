@@ -1,12 +1,14 @@
 plugins {
-	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+	id 'idea'
+	id 'java-library'
 	id 'maven-publish'
+	id 'net.neoforged.moddev' version '2.0.147'
 	id "me.modmuss50.mod-publish-plugin" version "1.1.0"
 }
 
-version = project.minecraft_version + "-Fabric-" + project.mod_version
+version = project.minecraft_version + "-NeoForge-" + project.mod_version
 group = project.maven_group
-var realVersion = project.mod_version + '+fabric'
+var realVersion = project.mod_version + '+neoforge'
 
 base {
 	archivesName = project.archives_base_name
@@ -16,41 +18,45 @@ repositories {
 	mavenCentral()
 }
 
-dependencies {
-	// To change the versions see the gradle.properties file
-	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
-	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+tasks.withType(JavaExec).configureEach {
+	executable = javaToolchains.launcherFor {
+		languageVersion = JavaLanguageVersion.of(25)
+	}.get().executablePath.asFile.absolutePath
 }
 
-loom {
-	accessWidenerPath = file("src/main/resources/${project.mod_id}.accesswidener")
-}
+neoForge {
+	version = project.neo_version
 
-processResources {
-	inputs.property "version", realVersion
+	runs {
+		client {
+			client()
+			ideName = "Run ${project.mod_id} - Client"
+		}
 
-	filesMatching("fabric.mod.json") {
-		expand "version": realVersion
+		server {
+			server()
+			ideName = "Run ${project.mod_id} - Server"
+			programArgument '--nogui'
+		}
+
+		configureEach {
+			systemProperty 'forge.logging.markers', 'REGISTRIES'
+			logLevel = org.slf4j.event.Level.DEBUG
+		}
+	}
+
+	mods {
+		"${mod_id}" {
+			sourceSet sourceSets.main
+		}
 	}
 }
 
 tasks.withType(JavaCompile).configureEach {
-	it.options.encoding = "UTF-8"
-	it.options.release = 25
-}
-
-java {
-	toolchain {
-		languageVersion = JavaLanguageVersion.of(25)
-	}
-	sourceCompatibility = JavaVersion.VERSION_25
-	targetCompatibility = JavaVersion.VERSION_25
-}
-
-test {
-	useJUnitPlatform()
+	options.encoding = 'UTF-8'
+	options.release = 25
 }
 
 jar {
@@ -58,16 +64,20 @@ jar {
 	from("LICENSE") {
 		rename { "${it}_${project.archives_base_name}" }
 	}
+	manifest {
+		attributes([
+				'Implementation-Title'    : project.name,
+				'Implementation-Version'  : realVersion,
+				'Implementation-Timestamp': new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
+		])
+	}
 }
 
 // configure the maven publication
 publishing {
 	publications {
-		mavenJava(MavenPublication) {
-			// add all the jars that should be included when publishing to maven
-			artifact(jar) {
-				builtBy jar
-			}
+		register('mavenJava', MavenPublication) {
+			from components.java
 		}
 	}
 
@@ -82,9 +92,8 @@ tasks {
 		file = jar.archiveFile
 		changelog = file('CHANGELOG.md').exists() ? file('CHANGELOG.md').text : ''
 		type = STABLE
-		modLoaders.add("fabric")
-		modLoaders.add("quilt")
-		displayName = "[Fabric ${supported_version}] ${mod_version}"
+		modLoaders.add("neoforge")
+		displayName = "[NeoForge ${supported_version}] ${mod_version}"
 		version = realVersion
 
 		curseforge {
@@ -97,5 +106,13 @@ tasks {
 			accessToken = providers.environmentVariable("MODRINTH_TOKEN")
 			minecraftVersions.add(minecraft_version)
 		}
+	}
+}
+
+// IDEA no longer automatically downloads sources/javadoc jars for dependencies, so we need to explicitly enable the behavior.
+idea {
+	module {
+		downloadSources = true
+		downloadJavadoc = true
 	}
 }

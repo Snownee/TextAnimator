@@ -10,14 +10,14 @@ import com.google.common.collect.ImmutableList;
 
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.ModInitializer;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSink;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StringDecomposer;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.loading.FMLEnvironment;
 import snownee.textanimator.TextAnimator;
 import snownee.textanimator.TextAnimatorApi;
 import snownee.textanimator.TextAnimatorClient;
@@ -28,7 +28,15 @@ import snownee.textanimator.effect.EffectFactory;
 import snownee.textanimator.effect.params.Params;
 import snownee.textanimator.mixin.StringDecomposerAccess;
 
-public class CommonProxy implements ModInitializer {
+@Mod(CommonProxy.MOD_ID)
+public class CommonProxy {
+	public static final String MOD_ID = "textanimator";
+
+	public CommonProxy(IEventBus modBus) {
+		modBus.addListener(TextAnimator::onRegisterGameRules);
+		TextAnimator.init();
+	}
+
 	public static Style clone(Style style) {
 		Style copy = new Style(
 				style.color,
@@ -173,7 +181,7 @@ public class CommonProxy implements ModInitializer {
 	}
 
 	public static void onEffectTypeRegistered(String type, Function<Params, Effect> factory) {
-		if (FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT) {
+		if (isPhysicalClient()) {
 			ClientProxy.onEffectTypeRegistered(type, factory);
 		}
 	}
@@ -228,11 +236,6 @@ public class CommonProxy implements ModInitializer {
 	}
 
 	public static boolean isPhysicalClient() {
-		return FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT;
-	}
-
-	@Override
-	public void onInitialize() {
-		TextAnimator.init();
+		return FMLEnvironment.getDist().isClient();
 	}
 }

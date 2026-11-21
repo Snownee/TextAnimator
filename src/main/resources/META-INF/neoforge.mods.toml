@@ -1,0 +1,32 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "ARR"
+
+[[mods]]
+modId = "textanimator"
+version = "${file.jarVersion}"
+displayName = "Text Animator"
+authors = "Snownee"
+credits = "Flechazo098, SettingDust, QiHuang02"
+displayURL = "https://www.curseforge.com/minecraft/mc-mods/text-animator"
+description = '''Text Animator extends the Minecraft text renderer with animated tag effects.'''
+
+[[mixins]]
+config = "textanimator.mixins.json"
+
+[[accessTransformers]]
+file = "META-INF/accesstransformer.cfg"
+
+[[dependencies.textanimator]]
+modId = "neoforge"
+type = "required"
+versionRange = "[26.1.2,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.textanimator]]
+modId = "minecraft"
+type = "required"
+versionRange = "[26.1.2,26.2)"
+ordering = "NONE"
+side = "BOTH"

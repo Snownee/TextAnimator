@@ -7,13 +7,15 @@ import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 
 import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.level.gamerules.GameRule;
 import net.minecraft.world.level.gamerules.GameRuleCategory;
 import net.minecraft.world.level.gamerules.GameRuleType;
 import net.minecraft.world.level.gamerules.GameRuleTypeVisitor;
+import net.neoforged.neoforge.registries.RegisterEvent;
 import snownee.textanimator.effect.BounceEffect;
 import snownee.textanimator.effect.EffectFactory;
 import snownee.textanimator.effect.FadeEffect;
@@ -33,19 +35,25 @@ import snownee.textanimator.typewriter.TypewriterEffect;
 
 public class TextAnimator {
 	public static final Logger LOGGER = LogUtils.getLogger();
+	public static final Identifier ANVIL_NAMING_ID = Identifier.parse("textanimator:anvil_naming");
 
-	public static final GameRule<Boolean> ANVIL_NAMING = Registry.register(
-			BuiltInRegistries.GAME_RULE,
-			Identifier.parse("textanimator:anvil_naming"),
-			new GameRule<>(
-					GameRuleCategory.PLAYER,
-					GameRuleType.BOOL,
-					BoolArgumentType.bool(),
-					GameRuleTypeVisitor::visitBoolean,
-					Codec.BOOL,
-					value -> value ? 1 : 0,
-					false,
-					FeatureFlagSet.of()));
+	public static final GameRule<Boolean> ANVIL_NAMING = new GameRule<>(
+			GameRuleCategory.PLAYER,
+			GameRuleType.BOOL,
+			BoolArgumentType.bool(),
+			GameRuleTypeVisitor::visitBoolean,
+			Codec.BOOL,
+			value -> value ? 1 : 0,
+			false,
+			FeatureFlagSet.of());
+
+	public static void onRegisterGameRules(RegisterEvent event) {
+		register(event, Registries.GAME_RULE, ANVIL_NAMING_ID, ANVIL_NAMING);
+	}
+
+	private static <T> void register(RegisterEvent event, ResourceKey<Registry<T>> registryKey, Identifier id, T value) {
+		event.register(registryKey, id, () -> value);
+	}
 
 	public static void init() {
 		EffectFactory.register(TypewriterEffect::new);
