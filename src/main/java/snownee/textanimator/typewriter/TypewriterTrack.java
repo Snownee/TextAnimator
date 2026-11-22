@@ -20,4 +20,10 @@ public class TypewriterTrack {
 			index++;
 		}
 	}
+
+	public float elapsedSinceReveal(int typingIndex) {
+		int interval = TextAnimatorClient.defaultTypewriterInterval();
+		long revealedAt = changedSince + (long) (typingIndex - index + 1) * interval;
+		return Util.getMillis() - revealedAt;
+	}
 }

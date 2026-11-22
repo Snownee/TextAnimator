@@ -22,7 +22,20 @@ Text Animator is an extension of the text renderer. You can use tags to add anim
 
 Can only be used at the beginning of the text. Rendering characters or words one by one, simulating typing.
 
+- Parameters:
+    - `anim`: Entrance animation (default `none`)
+    - `d`: Entrance duration in milliseconds. Defaults to one full cycle for `wave` (`200π` ≈ `628`) and `bounce` (`1000`), and `200` for other animations
+    - `a`: Entrance distance in pixels, used by `rise`, `fall`, `wave` and `bounce` (default `4`)
+- Entrance animations:
+    - `none`: Characters appear instantly
+    - `fade`: Fade in
+    - `rise`: Slide up from below while fading in
+    - `fall`: Slide down from above while fading in
+    - `wave`: One full wave cycle while fading in
+    - `bounce`: One full bounce cycle while fading in
+    - `pop`: Scale up with a slight overshoot
 - Example: `<typewriter>Typewriter Effect`
+- Example: `<typewriter anim=rise d=250 a=5>Typewriter Effect`
 
 ### bounce
 

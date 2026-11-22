@@ -70,6 +70,9 @@ public final class EffectGlyphRenderable implements TextRenderable.Styled {
 		} else if (settings.pendRad != 0) {
 			matrix = rotated(pose, settings.pendRad, settings.x + pivotX, settings.y);
 		}
+		if (settings.scale != 1.0F) {
+			matrix = scaled(matrix, settings.scale, settings.x + pivotX, settings.y + 4.5F);
+		}
 		if (depth != 0 && !flat) {
 			matrix = new Matrix4f(matrix).translate(0, 0, depth);
 		}
@@ -103,6 +106,14 @@ public final class EffectGlyphRenderable implements TextRenderable.Styled {
 		Matrix4f matrix = new Matrix4f(pose);
 		matrix.translate(pivotX, pivotY, 0);
 		matrix.rotateZ(rad);
+		matrix.translate(-pivotX, -pivotY, 0);
+		return matrix;
+	}
+
+	private static Matrix4f scaled(Matrix4fc pose, float scale, float pivotX, float pivotY) {
+		Matrix4f matrix = new Matrix4f(pose);
+		matrix.translate(pivotX, pivotY, 0);
+		matrix.scale(scale, scale, 1.0F);
 		matrix.translate(-pivotX, -pivotY, 0);
 		return matrix;
 	}

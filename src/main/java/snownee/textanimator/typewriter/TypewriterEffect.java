@@ -1,17 +1,33 @@
 package snownee.textanimator.typewriter;
 
+import java.util.OptionalDouble;
+
 import org.jetbrains.annotations.Nullable;
 
 import com.mojang.datafixers.util.Pair;
 
+import net.minecraft.util.Mth;
 import snownee.textanimator.TextAnimatorApi;
+import snownee.textanimator.effect.BaseEffect;
 import snownee.textanimator.effect.Effect;
 import snownee.textanimator.effect.EffectSettings;
 import snownee.textanimator.effect.params.Params;
 
-public class TypewriterEffect implements Effect {
+public class TypewriterEffect extends BaseEffect {
+	private static final float DEFAULT_AMOUNT = 4.0F;
+
+	private final TypewriterAnimation animation;
+	private final float duration;
+	private final float amount;
 
 	public TypewriterEffect(Params params) {
+		super(params);
+		this.animation = TypewriterAnimation.byName(params.getString("anim").orElse("none"));
+		OptionalDouble durationParam = params.getDouble("d");
+		float defaultDuration = animation.getDefaultDuration();
+		this.duration = Mth.clamp(
+				durationParam.isPresent() ? (float) durationParam.getAsDouble() : defaultDuration, 0.0F, 5000.0F);
+		this.amount = Mth.clamp((float) params.getDouble("a").orElse(DEFAULT_AMOUNT), 0.0F, 20.0F);
 	}
 
 	@Nullable
@@ -38,12 +54,22 @@ public class TypewriterEffect implements Effect {
 
 	@Override
 	public void apply(EffectSettings settings) {
-		if (settings.typewriterTrack == null) {
+		TypewriterTrack track = settings.typewriterTrack;
+		if (track == null) {
 			return;
 		}
-		if (settings.typingIndex >= settings.typewriterTrack.index) {
+		if (settings.typingIndex >= track.index) {
 			settings.a = 0;
+			return;
 		}
+		if (animation == TypewriterAnimation.NONE || duration <= 0 || settings.typingIndex < 0) {
+			return;
+		}
+		float elapsed = track.elapsedSinceReveal(settings.typingIndex);
+		if (elapsed >= duration) {
+			return;
+		}
+		animation.apply(settings, elapsed / duration, amount);
 	}
 
 	@Override

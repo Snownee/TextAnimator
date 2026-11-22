@@ -19,6 +19,7 @@ public class EffectSettings {
 	public float g;
 	public float b;
 	public float a;
+	public float scale = 1.0F;
 	public float pendRad;
 	public float rot;
 	public float maskTop;
@@ -52,6 +53,7 @@ public class EffectSettings {
 		settings.g = g;
 		settings.b = b;
 		settings.a = a;
+		settings.scale = scale;
 		settings.pendRad = pendRad;
 		settings.rot = rot;
 		settings.maskTop = maskTop;
