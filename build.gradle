@@ -1,7 +1,7 @@
 plugins {
 	id 'net.fabricmc.fabric-loom' version "${loom_version}"
 	id 'maven-publish'
-	id "me.modmuss50.mod-publish-plugin" version "1.1.0"
+    id "me.modmuss50.mod-publish-plugin" version "2.+"
 }
 
 version = project.minecraft_version + "-Fabric-" + project.mod_version
@@ -89,13 +89,19 @@ tasks {
 
 		curseforge {
 			projectId = "881778"
+            client = true
+            server = true
 			accessToken = providers.environmentVariable("CURSE_TOKEN")
 			minecraftVersions.add(minecraft_version)
+			minecraftVersions.add("26.1")
+			minecraftVersions.add("26.1.1")
 		}
 		modrinth {
 			projectId = "HBIG5nRf"
 			accessToken = providers.environmentVariable("MODRINTH_TOKEN")
 			minecraftVersions.add(minecraft_version)
+			minecraftVersions.add("26.1")
+			minecraftVersions.add("26.1.1")
 		}
 	}
 }
